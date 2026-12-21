@@ -1732,8 +1732,10 @@ The following code loops through all of the {{XRView}}s of an {{XRViewerPose}}, 
 xrSession.requestAnimationFrame((time, xrFrame) => {
   const viewer = xrFrame.getViewerPose(xrReferenceSpace);
 
-  gl.bindFramebuffer(xrWebGLLayer.framebuffer);
-  for (xrView of viewer.views) {
+  if (viewer === null) return;
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, xrWebGLLayer.framebuffer);
+  for (const xrView of viewer.views) {
     let xrViewport = xrWebGLLayer.getViewport(xrView);
     gl.viewport(xrViewport.x, xrViewport.y, xrViewport.width, xrViewport.height);
 
@@ -2484,7 +2486,7 @@ loadWebGLResources();
 
 glCanvas.addEventListener("webglcontextlost", (event) => {
   // Indicates that the WebGL context can be restored.
-  event.canceled = true;
+  event.preventDefault();
 });
 
 glCanvas.addEventListener("webglcontextrestored", (event) => {
