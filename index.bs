@@ -1724,7 +1724,7 @@ In both geometries:
 
   - The [=viewer=] is midway between the two eye positions. The {{XREye/"left"}} [=view=] is at the left eye position and the {{XREye/"right"}} [=view=] at the right one.
   - The [=viewer=] and both [=views=] have the orientation of the [=canvas plane=]. Their `-Z` axis is perpendicular to the [=canvas plane=] and points into the display, and their `+Y` axis is parallel to the vertical edges of the [=canvas rectangle=] and points up. The views don't rotate with the user's head.
-  - Each view's [=view geometry/projection matrix=] is the asymmetric perspective projection with its apex at the view's eye position, whose left, right, bottom and top planes pass through the matching edges of the [=canvas rectangle=], and whose near and far planes are given by {{XRRenderState/depthNear}} and {{XRRenderState/depthFar}}.
+  - Each view's [=view geometry/projection matrix=] is the asymmetric perspective projection with its apex at that view's position, whose left, right, bottom and top planes pass through the matching edges of the [=canvas rectangle=], and whose near and far planes are given by {{XRRenderState/depthNear}} and {{XRRenderState/depthFar}}.
   - The [=XRSpace/native origin=] of a {{XRReferenceSpaceType/"local"}} reference space is at the center of the [=canvas rectangle=]. Its `+X` axis points right along the horizontal edges, its `+Y` axis points up and its `+Z` axis points out of the display, toward the [=viewer=].
 
 As a result, a point in the [=canvas plane=] projects to the same place in both views and appears on the surface of the display. Points behind the [=canvas plane=] appear behind the display, and points between the [=canvas plane=] and the [=viewer=] appear in front of it.
