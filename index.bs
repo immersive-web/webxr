@@ -603,7 +603,7 @@ Some [=feature descriptors=], when present in the [=requested features=] list, a
 
 Note: {{XRReferenceSpaceType/"local"}} is always included in the [=requested features=] of [=immersive sessions=] as a [=default feature=], and as such [=immersive sessions=] always need to obtain [=explicit consent=] or [=implicit consent=].
 
-The [=feature descriptor/inline-stereo=] feature descriptor requests that an [=inline session=] expose stereo [=primary views=] for inline presentation. If enabled, the [=XRSession/list of views=] MUST contain two [=primary views=], one whose [=view/eye=] is {{XREye/"left"}} and one whose [=view/eye=] is {{XREye/"right"}}.
+The [=feature descriptor/inline-stereo=] feature descriptor requests that an [=inline session=] expose stereo [=primary views=] for inline presentation. If enabled, the [=XRSession/list of views=] MUST contain two [=primary views=], one whose [=view/eye=] is {{XREye/"left"}} and one whose [=view/eye=] is {{XREye/"right"}}. The geometry of these views is defined in [[#inline-stereo-geometry]].
 
 The [=feature descriptor/inline-stereo=] feature descriptor only applies to {{XRSessionMode/"inline"}} sessions. It MUST NOT be granted to [=immersive sessions=].
 
@@ -1063,7 +1063,7 @@ The <dfn attribute for="XRRenderState">passthroughFullyObscured</dfn> attribute 
 
 NOTE: the {{XRSystem}} MAY use this as a hint to temporarily disable passthrough. On devices with see-through optics, the user will continue to see their environment and this flag will have no effect.
 
-The <dfn attribute for="XRRenderState">inlineVerticalFieldOfView</dfn> attribute defines the default vertical field of view in radians used when computing projection matrices for {{XRSessionMode/"inline"}} {{XRSession}}s. The projection matrix calculation also takes into account the aspect ratio of the [=XRRenderState/output canvas=]. For [=inline sessions=] with [=feature descriptor/inline-stereo=] enabled, the user agent MUST compute per-view projection matrices using the [=XRRenderState/output canvas=] geometry. This value MUST be `null` for [=immersive sessions=].
+The <dfn attribute for="XRRenderState">inlineVerticalFieldOfView</dfn> attribute defines the default vertical field of view in radians used when computing projection matrices for {{XRSessionMode/"inline"}} {{XRSession}}s. The projection matrix calculation also takes into account the aspect ratio of the [=XRRenderState/output canvas=]. For [=inline sessions=] with [=feature descriptor/inline-stereo=] enabled, the user agent MUST compute the per-view projection matrices as described in [[#inline-stereo-geometry]]. There, {{XRRenderState/inlineVerticalFieldOfView}} only sets the size of the [=canvas rectangle=] in the [=default inline stereo geometry=]. The [=tracked inline stereo geometry=] ignores it. This value MUST be `null` for [=immersive sessions=].
 
 The <dfn attribute for="XRRenderState">baseLayer</dfn> attribute defines an {{XRWebGLLayer}} which the [=XR compositor=] will obtain images from.
 
@@ -1397,7 +1397,7 @@ An {{XRReferenceSpace}} is most frequently obtained by calling {{XRSession/reque
 
   - Passing a type of <dfn enum-value for="XRReferenceSpaceType">viewer</dfn> creates an {{XRReferenceSpace}} instance. It represents a tracking space with a [=native origin=] which tracks the position and orientation of the [=viewer=]. Every {{XRSession}} MUST support {{XRReferenceSpaceType/"viewer"}} {{XRReferenceSpace}}s.
 
-  - Passing a type of <dfn enum-value for="XRReferenceSpaceType">local</dfn> creates an {{XRReferenceSpace}} instance. It represents a tracking space with a [=native origin=] near the viewer at the time of creation. The exact position and orientation will be initialized based on the conventions of the underlying platform. When using this reference space the user is not expected to move beyond their initial position much, if at all, and tracking is optimized for that purpose. For devices with [=6DoF=] tracking, {{local}} reference spaces should emphasize keeping the origin stable relative to the user's environment.
+  - Passing a type of <dfn enum-value for="XRReferenceSpaceType">local</dfn> creates an {{XRReferenceSpace}} instance. It represents a tracking space with a [=native origin=] near the viewer at the time of creation. The exact position and orientation will be initialized based on the conventions of the underlying platform. When using this reference space the user is not expected to move beyond their initial position much, if at all, and tracking is optimized for that purpose. For devices with [=6DoF=] tracking, {{local}} reference spaces should emphasize keeping the origin stable relative to the user's environment. For an [=inline session=] with [=feature descriptor/inline-stereo=] enabled, the [=native origin=] is instead at the center of the [=canvas rectangle=], as defined in [[#inline-stereo-geometry]].
 
   - Passing a type of <dfn enum-value for="XRReferenceSpaceType">local-floor</dfn> creates an {{XRReferenceSpace}} instance. It represents a tracking space with a [=native origin=] at the floor in a safe position for the user to stand. The `Y` axis equals `0` at floor level, with the `X` and `Z` position and orientation initialized based on the conventions of the underlying platform. If the floor level isn't known it MUST be estimated, with some <dfn>estimated floor level</dfn>. If the [=estimated floor level=] is determined with a non-default value, it MUST be [=rounding|rounded=] sufficiently to prevent fingerprinting. When using this reference space the user is not expected to move beyond their initial position much, if at all, and tracking is optimized for that purpose. For devices with [=6DoF=] tracking, {{local-floor}} reference spaces should emphasize keeping the origin stable relative to the user's environment.
 
@@ -1704,6 +1704,38 @@ If [=secondary views=] have lower underlying frame rates, the {{XRSession}} MAY 
  - Lower the overall frame rate of the application while the [=secondary views=] are active.
  - Surface [=secondary views=] in the {{XRViewerPose/views}} array only for some of the frames. Implementations doing this SHOULD NOT have frames where the [=primary views=] are not present.
  - Silently discard rendered content for [=secondary views=] during some of the frames.
+
+Inline stereo geometry {#inline-stereo-geometry}
+----------
+
+When the [=feature descriptor/inline-stereo=] feature is enabled, the [=XRRenderState/output canvas=] is a window into the scene: each eye sees the scene through the area the canvas covers on the display. This section defines the two [=primary views=], so that every user agent shows the same content with the same depth. All distances are in meters.
+
+The <dfn>canvas rectangle</dfn> is the rectangle that the [=XRRenderState/output canvas=] covers on the surface that shows the document, such as a monitor or a browser window in a headset. In this section, that surface is called the display. The <dfn>canvas plane</dfn> is the plane that contains the [=canvas rectangle=]. The [=canvas rectangle=] moves with the [=XRRenderState/output canvas=], for example when the document scrolls.
+
+For each frame, the user agent MUST use one of two geometries:
+
+  - The <dfn>tracked inline stereo geometry</dfn> uses the positions of the user's eyes relative to the [=canvas rectangle=], as tracked by the [=XRSession/XR device=], and the actual size of the [=canvas rectangle=]. If the [=XRSession/XR device=] doesn't report the user's interpupillary distance, the eye positions are the [=default interpupillary distance=] apart, centered on the tracked position of the user's head. Because this geometry exposes where the user is, the user agent MUST NOT use it unless the session's [=XRSession/set of granted features=] contains {{XRReferenceSpaceType/"local"}}.
+  - The <dfn>default inline stereo geometry</dfn> is used in all other cases. It doesn't reveal anything about the user or their display:
+     - The [=viewer=] is 1 meter in front of the [=canvas plane=], on the line perpendicular to it through the center of the [=canvas rectangle=].
+     - The eye positions are half the <dfn>default interpupillary distance</dfn> of 0.063 meters to the left and to the right of the [=viewer=], parallel to the horizontal edges of the [=canvas rectangle=].
+     - The [=canvas rectangle=] subtends a vertical angle of {{XRRenderState/inlineVerticalFieldOfView}} as seen from the [=viewer=]: its height is `2 * tan(inlineVerticalFieldOfView / 2)` meters, and its width is its height multiplied by the ratio of its width to its height as laid out in the document.
+
+In both geometries:
+
+  - The [=viewer=] is midway between the two eye positions. The {{XREye/"left"}} [=view=] is at the left eye position and the {{XREye/"right"}} [=view=] at the right one.
+  - The [=viewer=] and both [=views=] have the orientation of the [=canvas plane=]. Their `-Z` axis is perpendicular to the [=canvas plane=] and points into the display, and their `+Y` axis is parallel to the vertical edges of the [=canvas rectangle=] and points up. The views don't rotate with the user's head.
+  - Each view's [=view geometry/projection matrix=] is the asymmetric perspective projection with its apex at the view's eye position, whose left, right, bottom and top planes pass through the matching edges of the [=canvas rectangle=], and whose near and far planes are given by {{XRRenderState/depthNear}} and {{XRRenderState/depthFar}}.
+  - The [=XRSpace/native origin=] of a {{XRReferenceSpaceType/"local"}} reference space is at the center of the [=canvas rectangle=]. Its `+X` axis points right along the horizontal edges, its `+Y` axis points up and its `+Z` axis points out of the display, toward the [=viewer=].
+
+As a result, a point in the [=canvas plane=] projects to the same place in both views and appears on the surface of the display. Points behind the [=canvas plane=] appear behind the display, and points between the [=canvas plane=] and the [=viewer=] appear in front of it.
+
+The user agent MUST NOT change the geometry based on what the page renders, such as the contents of its depth buffer. It MUST NOT scale the distance between the eye positions or the distance between the [=viewer=] and the [=canvas plane=].
+
+If the user agent loses track of the user's eyes during the session, for example because the headset was taken off, it MUST use either the [=default inline stereo geometry=] or the last tracked eye positions until it tracks them again. {{XRPose/emulatedPosition}} MUST be `true` for those frames. The [=XRSpace/native origin=] of a {{XRReferenceSpaceType/"local"}} reference space doesn't move when this happens, so no {{XRReferenceSpace/reset}} event is fired.
+
+Note: To show an object on the surface of the display, a page places it at `Z = 0` in a {{XRReferenceSpaceType/"local"}} reference space. In the [=default inline stereo geometry=], that's `Z = -1` in the {{XRReferenceSpaceType/"viewer"}} reference space. A page whose scene isn't in meters, or that wants its scene to fit the canvas, scales the scene itself. It can find the size of the [=canvas rectangle=] by intersecting either view's frustum with the plane `Z = 0` of a {{XRReferenceSpaceType/"local"}} reference space.
+
+Issue(1455): Should pages be able to set the distance that lies on the display and the strength of the depth? Should user agents be allowed to keep the depth within limits that the user sets? Either would only fit the [=default inline stereo geometry=], since the [=tracked inline stereo geometry=] matches the real world.
 
 XRViewport {#xrviewport-interface}
 ----------
