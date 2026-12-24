@@ -754,7 +754,7 @@ When this method is invoked, the user agent MUST run the following steps:
   1. Let |promise| be [=a new Promise=] in the [=relevant realm=] of |session|.
   1. If the |session| has no [=XRSession/internal nominal framerate=], [=reject=] |promise| with an "{{InvalidStateError}}" {{DOMException}} and return |promise|.
   1. If |session|'s [=XRSession/ended=] value is `true`, [=reject=] |promise| with an "{{InvalidStateError}}" {{DOMException}} and return |promise|.
-  1. If |rate| is not in {{XRSession/supportedFrameRates}}, [=reject=] |promise| with an "{{TypeError}}" {{DOMException}} and return |promise|.
+  1. If |rate| is not in {{XRSession/supportedFrameRates}}, [=reject=] |promise| with a {{TypeError}} and return |promise|.
   1. Set |session|'s [=XRSession/internal target framerate=] to |rate|.
   1. [=Queue a task=] to perform the following steps:
     1. The [=XR Compositor=] MAY use |rate| to calculate a new [=display frame rate=] and/or [=nominal frame rate=].
