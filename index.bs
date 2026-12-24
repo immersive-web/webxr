@@ -826,7 +826,8 @@ The <dfn method for="XRSession">requestReferenceSpace(|type|)</dfn> method const
 
 When this method is invoked, the user agent MUST run the following steps:
 
-  1. Let |promise| be [=a new Promise=] in the [=relevant realm=] of this {{XRSession}}.
+  1. Let |session| be [=this=].
+  1. Let |promise| be [=a new Promise=] in the [=relevant realm=] of |session|.
   1. Run the following steps [=in parallel=]:
     1. If the result of running [=reference space is supported=] for |type| and |session| is `false`, [=queue a task=] to [=reject=] |promise| with a {{NotSupportedError}} and abort these steps.
     1. Set up any platform resources required to track reference spaces of type |type|.
