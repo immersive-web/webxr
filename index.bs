@@ -1552,7 +1552,7 @@ The <dfn attribute for="XRViewGeometry">transform</dfn> attribute is the {{XRRig
 To <dfn for="XRViewGeometry">obtain the projection matrix</dfn> for a given {{XRViewGeometry}} |view geometry|:
 
   1. If |view geometry|'s [=XRViewGeometry/internal projection matrix=] is not `null`, perform the following steps:
-    1. If the operation {{IsDetachedBuffer}} on [=XRViewGeometry/internal projection matrix=]  is `false`, return |view geometry|'s [=XRViewGeometry/internal projection matrix=].
+    1. If the operation {{IsDetachedBuffer}} on |view geometry|'s [=XRViewGeometry/internal projection matrix=]'s `[[ViewedArrayBuffer]]` internal slot is `false`, return |view geometry|'s [=XRViewGeometry/internal projection matrix=].
   1. Set |view geometry|'s [=XRViewGeometry/internal projection matrix=] to a [=new=] [=matrix=] in the [=relevant realm=] of |view geometry| which is equal to |view geometry|'s [=view geometry/projection matrix=].
   1. Return |view geometry|'s [=XRViewGeometry/internal projection matrix=].
 
@@ -1832,7 +1832,7 @@ Note: This matrix when premultiplied onto a column vector will rotate the vector
 To <dfn for="XRRigidTransform">obtain the matrix</dfn> for a given {{XRRigidTransform}} |transform|:
 
   1. If |transform|'s [=XRRigidTransform/internal matrix=] is not `null`, perform the following steps:
-    1. If the operation {{IsDetachedBuffer}} on [=XRRigidTransform/internal matrix=] is `false`, return |transform|'s [=XRRigidTransform/internal matrix=].
+    1. If the operation {{IsDetachedBuffer}} on |transform|'s [=XRRigidTransform/internal matrix=]'s `[[ViewedArrayBuffer]]` internal slot is `false`, return |transform|'s [=XRRigidTransform/internal matrix=].
   1. Let |translation| be a new [=matrix=] which is a column-vector translation matrix corresponding to {{XRRigidTransform/position}}. Mathematically, if {{XRRigidTransform/position}} is `(x, y, z)`, this matrix is
 
         <img src="images/translation_matrix.svg" width="6733" height="5386" style="height: 6em; width: auto;" alt="Mathematical expression for column-vector translation matrix" >
