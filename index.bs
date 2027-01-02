@@ -2365,7 +2365,6 @@ Note: The user agent is free to use any method of its choosing to estimate the [
 
 The <dfn method for="XRWebGLLayer">getNativeFramebufferScaleFactor(|session|)</dfn> method, when invoked, MUST run the following steps:
 
-  1. Let |session| be [=this=].
   1. If |session|'s [=XRSession/ended=] value is `true`, return `0.0` and abort these steps.
   1. Return the value that the |session|'s [=recommended WebGL framebuffer resolution=] width and height must each be multiplied by to yield the |session|'s [=native WebGL framebuffer resolution=].
 
